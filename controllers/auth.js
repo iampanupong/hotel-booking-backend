@@ -14,6 +14,7 @@ const sendTokenResponse = (user,statusCode,res)=>{
         success: true,
         _id: user._id,
         name: user.name,
+        tel: user.tel,
         email: user.email,
         token
     })
