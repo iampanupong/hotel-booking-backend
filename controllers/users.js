@@ -69,6 +69,13 @@ exports.getUser = async (req,res)=>{
             return res.status(400).json({success:false,msg:'user not found'})
         }
 
+        if(user._id.toString()!==req.user.id && req.user.role!=='admin') {
+            return res.status(401).json({
+                success:false,
+                msg:`User ${req.user.id} is not authorized to update this user`
+            })
+        }
+
         res.status(200).json({success:true,data:user})
     } catch(err) {
         res.status(400).json({success:false,msg:'fetch error'})
@@ -97,6 +104,13 @@ exports.updateUser = async (req,res,next) => {
                 success:false,
                 msg:`User ${req.user.id} is not authorized to update this user`
             })
+        }
+
+        if (req.body.email && req.body.email !== user.email) {
+            return res.status(400).json({
+                success: false,
+                msg: "Email cannot be updated",
+            });
         }
 
         user = await User.findByIdAndUpdate(req.params.id,req.body,{
