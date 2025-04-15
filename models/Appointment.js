@@ -1,6 +1,6 @@
 const mongoose = require('mongoose')
 
-const AppointSchema = new mongoose.Schema({
+const AppointmentSchema = new mongoose.Schema({
     apptDate:{
         type:Date,
         require:true
@@ -21,4 +21,4 @@ const AppointSchema = new mongoose.Schema({
     }
 })
 
-module.exports = mongoose.model('Appointment',AppointSchema)
+module.exports = mongoose.model('Appointment',AppointmentSchema)
