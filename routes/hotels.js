@@ -8,14 +8,14 @@ router.use('/:hotelId/appointments',appointmentRouter)
 
 
 router.route('/')
-    .get(getHospitals)
-    .post(protect,authorize('admin'),createHospital)
+    .get(getHotels)
+    .post(protect,authorize('admin'),createHotel)
 
 router.route('/:id')
-    .get(getHospital)
-    .put(protect,authorize('admin'),updateHospital)
-    .delete(protect,authorize('admin'),deleteHospital)
-    
+    .get(getHotel)
+    .put(protect,authorize('admin'),updateHotel)
+    .delete(protect,authorize('admin'),deleteHotel)
+
 module.exports = router;
 
 /**
