@@ -1,6 +1,6 @@
 const mongoose = require('mongoose')
 
-const HospitalSchema = new mongoose.Schema({
+const HotelSchema = new mongoose.Schema({
     name:{
         type:String,
         required:[true,'Please add a name'],
@@ -28,20 +28,21 @@ const HospitalSchema = new mongoose.Schema({
     tel:{
         type:String
     },
-    region:{
-        type:String,
-        required:[true,'Please add a region']
+    price:{
+        type:Number,
+        required:[true,'Please add a price'],
+        min:[0,'Price can not be less than 0'],
     }
 },{
     toJSON:{virtuals:true},
     toObject:{virtuals:true}
 })
 
-HospitalSchema.virtual('appointments',{
+HotelSchema.virtual('appointments',{
     ref:'Appointment',
     localField:'_id',
-    foreignField:'hospital',
+    foreignField:'hotel',
     justOne:false
 })
 
-module.exports = mongoose.model('Hospital',HospitalSchema)
+module.exports = mongoose.model('Hotel',HotelSchema)

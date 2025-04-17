@@ -68,11 +68,11 @@ const swaggerDocs = swaggerJsDoc(swaggerOptions)
 app.use('/api-docs',swaggerUI.serve,swaggerUI.setup(swaggerDocs))
 
 
-const hospitals = require('./routes/hospitals')
+const hotels = require('./routes/hotels')
 const auth = require('./routes/auth')
 const appointments = require('./routes/appointments')
 
-app.use('/api/v1/hospitals',hospitals)
+app.use('/api/v1/hotels',hotels)
 app.use('/api/v1/auth',auth)
 app.use('/api/v1/appointments',appointments)
 
