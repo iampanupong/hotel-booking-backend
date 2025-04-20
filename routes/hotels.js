@@ -6,15 +6,10 @@ const appointmentRouter = require('./appointments');
 
 router.use('/:hotelId/appointments',appointmentRouter)
 
+router.route('/').get(getHotels).post(protect,authorize('admin'),createHotel)
+router.route('/price').get(getHotelsByPriceRange)
+router.route('/:id').get(getHotel).put(protect,authorize('admin'),updateHotel).delete(protect,authorize('admin'),deleteHotel)
 
-router.route('/')
-    .get(getHotels)
-    .post(protect,authorize('admin'),createHotel)
-
-router.route('/:id')
-    .get(getHotel)
-    .put(protect,authorize('admin'),updateHotel)
-    .delete(protect,authorize('admin'),deleteHotel)
 
 module.exports = router;
 
