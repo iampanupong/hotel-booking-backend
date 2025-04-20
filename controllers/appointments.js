@@ -10,7 +10,7 @@ exports.getAppointments = async (req,res,next)=>{
         select:'name province tel'
     })
     if(req.user.role !== 'admin') query = query.find({user:req.user.id})
-    if(req.params.hotelId) query = query.find({hotel:req.params.hid})
+    if(req.params.hotelId) query = query.find({hotel:req.params.hotelId})
 
     try {
         const appointments = await query
