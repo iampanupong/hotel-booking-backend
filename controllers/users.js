@@ -4,53 +4,11 @@ const User = require('../models/User')
 //@route GET /api/v1/userss
 //@access Private
 exports.getUsers = async (req,res)=>{
-    console.log(req.query)
-    const reqQuery = JSON.parse(JSON.stringify(req.query));
-    const removeFields = ['select','sort','page','limit']
-    removeFields.forEach(element => {
-        delete reqQuery[element]
-    });
-
-    let queryStr = JSON.stringify(reqQuery)
-    queryStr = queryStr.replace(/\b(gt|gte|lt|lte|in)\b/g,match=>`$${match}`)
-    let query = User.find(JSON.parse(queryStr))
-
-    if(req.query.select) {
-        const fields = req.query.select.split(',').join(' ')
-        query = query.select(fields)
-    }
-
-    if(req.query.sort) {
-        const sortBy = req.query.sort.split(',').join(' ')
-        query = query.sort(sortBy)
-    } else query = query.sort('-createdAt')
-
-    const page = parseInt(req.query.page,10)||1
-    let limit = parseInt(req.query.limit)||25
-
-    let cnt
-    try{
-        cnt = await query.clone().countDocuments()
-    } catch(err) {
-        res.status(400).json(err)
-    }
-
-    let pagination = {maxPage:Math.ceil(cnt/limit),limit}
-    if(page>1) pagination.prev = page-1
-
-    const startIdx = (page-1)*limit
-    const endIdx = page*limit
-    if (endIdx < cnt) pagination.next = page + 1;
-
-    query = query.skip(startIdx).limit(limit)
-    console.log(pagination)
-
     try {
-        const users = await query
+        const users = await User.find();
         res.status(200).json({
             success : true,
             count : users.length,
-            pagination,
             data : users
         })
     } catch(err) {
