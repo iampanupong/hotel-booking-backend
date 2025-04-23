@@ -1,7 +1,7 @@
 const User = require('../models/User')
 
 //@desc Get all users
-//@route GET /api/v1/userss
+//@route GET /api/v1/users
 //@access Private
 exports.getUsers = async (req,res)=>{
     try {

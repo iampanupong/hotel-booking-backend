@@ -5,6 +5,7 @@ const router = express.Router()
 
 router.route('/')
     .get(protect,authorize('admin'),getUsers)
+    
 router.route('/:id')
     .get(protect,getUser)
     .post(protect,authorize('admin','user'),updateUser)
