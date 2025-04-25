@@ -8,6 +8,6 @@ router.route('/')
     
 router.route('/:id')
     .get(protect,getUser)
-    .post(protect,authorize('admin','user'),updateUser)
+    .put(protect,authorize('admin','user'),updateUser)
 
 module.exports = router
