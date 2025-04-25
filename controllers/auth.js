@@ -14,6 +14,7 @@ const sendTokenResponse = (user,statusCode,res)=>{
         success: true,
         _id: user._id,
         name: user.name,
+        tel: user.tel,
         email: user.email,
         token
     })
@@ -21,6 +22,39 @@ const sendTokenResponse = (user,statusCode,res)=>{
 
 exports.register = async (req,res,next)=>{
     console.log(req.body)
+
+    const telRegex = /^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/;
+    const emailRegex = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+
+    if(!req.body.name || !req.body.tel || !req.body.email || !req.body.password) {
+        res.status(400).json({
+            success:false,
+            msg:'Please provide all required fields'
+        })
+        return
+    } 
+
+    if (!telRegex.test(req.body.tel)) {
+        return res.status(400).json({
+            success: false,
+            msg: 'Please provide a valid telephone number',
+        });
+    }
+
+    if (!emailRegex.test(req.body.email)) {
+        return res.status(400).json({
+            success: false,
+            msg: 'Please provide a valid email',
+        });
+    }
+
+    if (req.body.password.length < 6) {
+        return res.status(400).json({
+            success: false,
+            msg: 'Password must be at least 6 characters long',
+        });
+    }
+    
     try {
         const user = await User.create(req.body)
         sendTokenResponse(user,200,res)

@@ -68,13 +68,15 @@ const swaggerDocs = swaggerJsDoc(swaggerOptions)
 app.use('/api-docs',swaggerUI.serve,swaggerUI.setup(swaggerDocs))
 
 
-const hospitals = require('./routes/hospitals')
+const hotels = require('./routes/hotels')
 const auth = require('./routes/auth')
 const appointments = require('./routes/appointments')
+const users = require('./routes/users')
 
-app.use('/api/v1/hospitals',hospitals)
+app.use('/api/v1/hotels',hotels)
 app.use('/api/v1/auth',auth)
 app.use('/api/v1/appointments',appointments)
+app.use('/api/v1/users',users)
 
 const PORT=process.env.PORT || 5004
 
@@ -84,3 +86,7 @@ process.on('unhandledRejection',(err,promise)=>{
     console.log('Error :',err.message)
     server.close(()=>process.exit(1))
 })
+
+
+console.log("hello hello")
+console.log("12345")
