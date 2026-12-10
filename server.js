@@ -52,9 +52,9 @@ const swaggerOptions = {
     swaggerDefinition: {
         openapi: '3.0.0',
         info: {
-            title: 'VacQ API',
-            version: '1.0.0',
-            description: 'A simple Express VacQ API',
+            title: 'Hotel Booking API',
+            version: require('./package.json').version,
+            description: 'Register, log in, browse hotels and book stays (up to 3 nights, max 3 bookings per user).',
         },
         servers: [
             {
