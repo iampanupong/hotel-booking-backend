@@ -298,10 +298,11 @@ paths:
               properties:
                 name: { type: string }
                 tel: { type: string }
+                password: { type: string, minLength: 6 }
                 role: { type: string, enum: [user, admin], description: Admin only }
       responses:
         '200': { description: Updated }
-        '400': { description: Email cannot be changed, or invalid field }
+        '400': { description: 'Email cannot be changed, password under 6 characters, or invalid field' }
         '404': { description: Not found }
         '401': { description: Not your account }
         '403': { description: Non-admin tried to change role }
