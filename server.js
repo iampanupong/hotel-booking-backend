@@ -62,7 +62,7 @@ const swaggerOptions = {
             }
         ]
     },
-    apis: ['./routes/*.js'],
+    apis: ['./routes/*.js', './docs/swagger.yaml'],
 }
 const swaggerDocs = swaggerJsDoc(swaggerOptions)
 app.use('/api-docs',swaggerUI.serve,swaggerUI.setup(swaggerDocs))

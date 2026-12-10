@@ -1,0 +1,305 @@
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    id:
+      in: path
+      name: id
+      required: true
+      schema: { type: string }
+      description: MongoDB ObjectId
+    hotelId:
+      in: path
+      name: hotelId
+      required: true
+      schema: { type: string }
+  schemas:
+    Hotel:
+      type: object
+      required: [name, address, district, province, postalcode, price]
+      properties:
+        _id: { type: string, readOnly: true }
+        name: { type: string, maxLength: 50, example: Grand Bangkok Hotel }
+        address: { type: string, example: 123 Sukhumvit Rd }
+        district: { type: string, example: Khlong Toei }
+        province: { type: string, example: Bangkok }
+        postalcode: { type: string, maxLength: 5, example: '10110' }
+        tel: { type: string, example: 02-123-4567 }
+        price: { type: number, minimum: 0, example: 1500 }
+    HotelUpdate:
+      type: object
+      description: Only tel and price can be updated; any other field returns 400.
+      properties:
+        tel: { type: string }
+        price: { type: number, minimum: 0 }
+    User:
+      type: object
+      properties:
+        _id: { type: string, readOnly: true }
+        name: { type: string }
+        tel: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [user, admin] }
+        createdAt: { type: string, format: date-time }
+    Register:
+      type: object
+      required: [name, tel, email, password]
+      properties:
+        name: { type: string, example: John Doe }
+        tel: { type: string, example: 081-234-5678 }
+        email: { type: string, format: email, example: john@example.com }
+        password: { type: string, minLength: 6, example: '123456' }
+        role: { type: string, enum: [user, admin], default: user }
+    Login:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, example: john@example.com }
+        password: { type: string, example: '123456' }
+    AuthResponse:
+      type: object
+      properties:
+        success: { type: boolean }
+        token: { type: string, description: 'JWT; click Authorize and paste it' }
+    Appointment:
+      type: object
+      properties:
+        _id: { type: string, readOnly: true }
+        checkIn: { type: string, format: date-time }
+        checkOut: { type: string, format: date-time }
+        user: { type: string }
+        hotel: { type: string }
+        createdAt: { type: string, format: date-time }
+    AppointmentInput:
+      type: object
+      required: [checkIn, checkOut]
+      description: Max 3 nights per booking, max 3 bookings per user (admins exempt).
+      properties:
+        checkIn: { type: string, format: date, example: '2026-12-20' }
+        checkOut: { type: string, format: date, example: '2026-12-22' }
+        user: { type: string, description: Admin only; defaults to the logged-in user }
+    Error:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        msg: { type: string }
+
+tags:
+  - name: Auth
+  - name: Hotels
+  - name: Appointments
+  - name: Users
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Register' }
+      responses:
+        '200': { description: Registered, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '400': { description: Validation error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in and get a JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Login' }
+      responses:
+        '200': { description: Logged in, content: { application/json: { schema: { $ref: '#/components/schemas/AuthResponse' } } } }
+        '400': { description: Missing fields }
+        '401': { description: Wrong password }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get the logged-in user
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Current user, content: { application/json: { schema: { type: object, properties: { success: { type: boolean }, data: { $ref: '#/components/schemas/User' } } } } } }
+        '401': { description: Not logged in }
+  /auth/logout:
+    get:
+      tags: [Auth]
+      summary: Log out (clears the token cookie)
+      responses:
+        '200': { description: Logged out }
+
+  /hotels:
+    get:
+      tags: [Hotels]
+      summary: List hotels
+      description: 'Any other query param filters by field, with Mongo operators, e.g. `price[lte]=2000` or `province=Bangkok`.'
+      parameters:
+        - { in: query, name: select, schema: { type: string }, description: 'Comma-separated fields, e.g. name,price' }
+        - { in: query, name: sort, schema: { type: string }, description: 'Comma-separated fields, prefix - for desc, e.g. -price' }
+        - { in: query, name: page, schema: { type: integer, default: 1 } }
+        - { in: query, name: limit, schema: { type: integer, default: 25 } }
+      responses:
+        '200':
+          description: Hotel list with pagination
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  count: { type: integer }
+                  pagination: { type: object }
+                  data: { type: array, items: { $ref: '#/components/schemas/Hotel' } }
+    post:
+      tags: [Hotels]
+      summary: Create a hotel (admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Hotel' }
+      responses:
+        '201': { description: Created }
+        '400': { description: Validation error }
+        '401': { description: Not logged in }
+        '403': { description: Not admin }
+  /hotels/price:
+    get:
+      tags: [Hotels]
+      summary: List hotels within a price range
+      parameters:
+        - { in: query, name: min, schema: { type: number, default: 0 } }
+        - { in: query, name: max, schema: { type: number } }
+      responses:
+        '200': { description: Matching hotels }
+  /hotels/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [Hotels]
+      summary: Get one hotel (with its appointments)
+      responses:
+        '200': { description: Hotel, content: { application/json: { schema: { type: object, properties: { success: { type: boolean }, data: { $ref: '#/components/schemas/Hotel' } } } } } }
+        '400': { description: Not found }
+    put:
+      tags: [Hotels]
+      summary: Update a hotel's tel or price (admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HotelUpdate' }
+      responses:
+        '200': { description: Updated }
+        '400': { description: Field not allowed or invalid }
+        '404': { description: Not found }
+    delete:
+      tags: [Hotels]
+      summary: Delete a hotel and its appointments (admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Deleted }
+        '400': { description: Not found }
+
+  /hotels/{hotelId}/appointments:
+    parameters: [{ $ref: '#/components/parameters/hotelId' }]
+    get:
+      tags: [Appointments]
+      summary: List appointments for a hotel
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Appointments }
+    post:
+      tags: [Appointments]
+      summary: Book an appointment at a hotel
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AppointmentInput' }
+      responses:
+        '200': { description: Booked, content: { application/json: { schema: { type: object, properties: { success: { type: boolean }, data: { $ref: '#/components/schemas/Appointment' } } } } } }
+        '400': { description: Over the 3-booking or 3-night limit, or invalid dates }
+        '404': { description: Hotel not found }
+  /appointments:
+    get:
+      tags: [Appointments]
+      summary: List appointments (users see their own; admins see all)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Appointments }
+  /appointments/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [Appointments]
+      summary: Get one appointment
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Appointment }
+        '404': { description: Not found }
+    put:
+      tags: [Appointments]
+      summary: Update an appointment (owner or admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AppointmentInput' }
+      responses:
+        '200': { description: Updated }
+        '401': { description: Not the owner }
+        '404': { description: Not found }
+    delete:
+      tags: [Appointments]
+      summary: Delete an appointment (owner or admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Deleted }
+        '401': { description: Not the owner }
+        '404': { description: Not found }
+
+  /users:
+    get:
+      tags: [Users]
+      summary: List all users (admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Users, content: { application/json: { schema: { type: object, properties: { success: { type: boolean }, data: { type: array, items: { $ref: '#/components/schemas/User' } } } } } } }
+        '403': { description: Not admin }
+  /users/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get:
+      tags: [Users]
+      summary: Get one user (self or admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: User }
+        '400': { description: Not found }
+        '401': { description: Not your account }
+    put:
+      tags: [Users]
+      summary: Update a user (self or admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                tel: { type: string }
+                email: { type: string, format: email }
+      responses:
+        '200': { description: Updated }
+        '400': { description: Email already in use or invalid }
+        '404': { description: Not found }
+        '401': { description: Not your account }
