@@ -1,4 +1,5 @@
 const User = require('../models/User')
+const bcrypt = require('bcryptjs')
 
 //@desc Get all users
 //@route GET /api/v1/users
@@ -77,6 +78,18 @@ exports.updateUser = async (req,res,next) => {
                 success: false,
                 msg: "Only admins can change a user's role",
             });
+        }
+
+        // findByIdAndUpdate skips the model's pre-save hook, so hash here
+        if (req.body.password !== undefined) {
+            if (typeof req.body.password !== 'string' || req.body.password.length < 6) {
+                return res.status(400).json({
+                    success: false,
+                    msg: 'Password must be at least 6 characters',
+                });
+            }
+            const salt = await bcrypt.genSalt(10)
+            req.body.password = await bcrypt.hash(req.body.password, salt)
         }
 
         user = await User.findByIdAndUpdate(req.params.id,req.body,{
