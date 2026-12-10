@@ -58,7 +58,7 @@ const swaggerOptions = {
         },
         servers: [
             {
-                url: 'http://localhost:5003/api/v1'
+                url: '/api/v1'
             }
         ]
     },
