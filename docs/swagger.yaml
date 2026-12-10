@@ -47,12 +47,12 @@ components:
     Register:
       type: object
       required: [name, tel, email, password]
+      description: New accounts are always created with role user.
       properties:
         name: { type: string, example: John Doe }
         tel: { type: string, example: 081-234-5678 }
         email: { type: string, format: email, example: john@example.com }
         password: { type: string, minLength: 6, example: '123456' }
-        role: { type: string, enum: [user, admin], default: user }
     Login:
       type: object
       required: [email, password]
@@ -285,6 +285,7 @@ paths:
         '200': { description: User }
         '400': { description: Not found }
         '401': { description: Not your account }
+        '403': { description: Non-admin tried to change role }
     put:
       tags: [Users]
       summary: Update a user (self or admin)
@@ -297,9 +298,10 @@ paths:
               properties:
                 name: { type: string }
                 tel: { type: string }
-                email: { type: string, format: email }
+                role: { type: string, enum: [user, admin], description: Admin only }
       responses:
         '200': { description: Updated }
-        '400': { description: Email already in use or invalid }
+        '400': { description: Email cannot be changed, or invalid field }
         '404': { description: Not found }
         '401': { description: Not your account }
+        '403': { description: Non-admin tried to change role }

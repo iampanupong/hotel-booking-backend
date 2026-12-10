@@ -71,6 +71,14 @@ exports.updateUser = async (req,res,next) => {
             });
         }
 
+        // Only admins may change roles
+        if (req.body.role !== undefined && req.user.role !== 'admin') {
+            return res.status(403).json({
+                success: false,
+                msg: "Only admins can change a user's role",
+            });
+        }
+
         user = await User.findByIdAndUpdate(req.params.id,req.body,{
             new:true,
             runValidators:true
