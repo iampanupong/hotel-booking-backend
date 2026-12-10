@@ -56,7 +56,9 @@ exports.register = async (req,res,next)=>{
     }
     
     try {
-        const user = await User.create(req.body)
+        // Public sign-up always creates a regular user; never trust role from the body
+        const { name, tel, email, password } = req.body
+        const user = await User.create({ name, tel, email, password })
         sendTokenResponse(user,200,res)
     } catch (error) {
         res.status(400).json({success:false})
